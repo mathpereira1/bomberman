@@ -1,0 +1,6 @@
+__pycache__/
+*.pyc
+.claude/
+# saídas locais do build/snapshot (regeneradas por tools/build.py)
+riscplay/riscplay-studio/games/bomberman/build/
+riscplay/riscplay-studio/reports/rebuilt-*.json
