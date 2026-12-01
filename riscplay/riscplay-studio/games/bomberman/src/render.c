@@ -65,8 +65,8 @@ static void tiles(const Game *g)
         for (x = c0; x <= c1; ++x) {
             uint8_t it = g->item[y][x];
             if (!it || g->tile[y][x] != T_EMPTY) continue;
-            draw_at(it == ITEM_DOOR ? ASSET_DOOR : it == ITEM_BOMBS ? ASSET_PU_BOMBS
-                    : it == ITEM_FLAMES ? ASSET_PU_FLAMES : ASSET_PU_SPEED, x * TILE, y * TILE, 0, 0);
+            draw_at(it == ITEM_DOOR ? ASSET_DOOR : powerup_asset(it),
+                    x * TILE, y * TILE, 0, 0);
         }
     for (y = r0; y <= r1; ++y)                                   /* tijolos */
         for (x = c0; x <= c1; ++x)
@@ -114,15 +114,50 @@ static void fire(const Game *g)
         }
 }
 
+static unsigned enemy_asset(const Enemy *e, unsigned frame)
+{
+    switch (e->kind) {
+    case 1: return e->dir == DIR_LEFT ? ASSET_ONIL_LEFT + frame % ASSET_ONIL_FRAMES
+                                      : ASSET_ONIL + frame % ASSET_ONIL_FRAMES;
+    case 2: return e->dir == DIR_LEFT ? ASSET_DAHL_LEFT + frame % ASSET_DAHL_FRAMES
+                                      : ASSET_DAHL + frame % ASSET_DAHL_FRAMES;
+    case 3: return e->dir == DIR_LEFT ? ASSET_MINVO_LEFT + frame % ASSET_MINVO_FRAMES
+                                      : ASSET_MINVO + frame % ASSET_MINVO_FRAMES;
+    case 4: return e->dir == DIR_LEFT ? ASSET_KONDORIA_LEFT + frame % ASSET_KONDORIA_FRAMES
+                                      : ASSET_KONDORIA + frame % ASSET_KONDORIA_FRAMES;
+    case 5: return e->dir == DIR_LEFT ? ASSET_OVAPI_LEFT + frame % ASSET_OVAPI_FRAMES
+                                      : ASSET_OVAPI + frame % ASSET_OVAPI_FRAMES;
+    case 6: return e->dir == DIR_LEFT ? ASSET_PASS_LEFT + frame % ASSET_PASS_FRAMES
+                                      : ASSET_PASS + frame % ASSET_PASS_FRAMES;
+    case 7: return e->dir == DIR_LEFT ? ASSET_PONTAN_LEFT + frame % ASSET_PONTAN_FRAMES
+                                      : ASSET_PONTAN + frame % ASSET_PONTAN_FRAMES;
+    default: return e->dir == DIR_LEFT ? ASSET_BALLOOM_LEFT + frame % ASSET_BALLOOM_FRAMES
+                                       : ASSET_BALLOOM + frame % ASSET_BALLOOM_FRAMES;
+    }
+}
+
+static unsigned enemy_death_asset(const Enemy *e)
+{
+    switch (e->kind) {
+    case 1: return ASSET_ONIL_DEATH;
+    case 2: return ASSET_DAHL_DEATH;
+    case 3: return ASSET_MINVO_DEATH;
+    case 4: return ASSET_KONDORIA_DEATH;
+    case 5: return ASSET_OVAPI_DEATH;
+    case 6: return ASSET_PASS_DEATH;
+    case 7: return ASSET_PONTAN_DEATH;
+    default: return ASSET_BALLOOM_DEATH;
+    }
+}
+
 static void enemies(const Game *g)
 {
     int i;
     for (i = 0; i < MAX_ENEMIES; ++i) {
         const Enemy *e = &g->enemies[i];
         if (!e->alive) continue;
-        if (e->dying) draw_at(ASSET_BALLOOM_DEATH, e->x, e->y, 0, 0);
-        else draw_at(anim(ASSET_BALLOOM, ASSET_BALLOOM_FRAMES, g->frame / 12u),
-                     e->x, e->y, e->dir == DIR_LEFT, 0);
+        if (e->dying) draw_at(enemy_death_asset(e), e->x, e->y, 0, 0);
+        else draw_at(enemy_asset(e, g->frame / 12u), e->x, e->y, 0, 0);
     }
 }
 
@@ -189,4 +224,19 @@ void render_game(const Game *g)
         break;
     }
     gfx_end();
+}
+
+static unsigned powerup_asset(uint8_t item)
+{
+    switch (item) {
+    case ITEM_BOMBS:     return ASSET_PU_BOMBS;
+    case ITEM_FLAMES:    return ASSET_PU_FLAMES;
+    case ITEM_SPEED:     return ASSET_PU_SPEED;
+    case ITEM_WALLPASS:  return ASSET_PU_WALLPASS;
+    case ITEM_DETONATOR: return ASSET_PU_DETONATOR;
+    case ITEM_BOMBPASS:  return ASSET_PU_BOMBPASS;
+    case ITEM_FLAMEPASS: return ASSET_PU_FLAMEPASS;
+    case ITEM_MYSTERY:   return ASSET_PU_MYSTERY;
+    default:             return ASSET_PU_BOMBS;
+    }
 }
