@@ -45,6 +45,7 @@ até você exportar com **Salvar projeto**.
 ```
 games/bomberman/
   src/            main.c (laço 60 Hz) · game.c (regras) · render.c (desenho)
+                  sound.c (música/efeitos) · music_data.h (trilha)
                   platform.c (único que inclui console.h) · assets.c/.h (GERADOS)
   assets/
     sheets/       folhas originais do NES
@@ -84,8 +85,29 @@ fase concluída e game over. O jogador escorrega nos cantos, como no NES.
 Custos a ter em mente (32 KiB de RAM, dos quais 4 KiB são pilha): o firmware tem cerca de 15 KB.
 Cada troca de sprite recarrega a paleta inteira na PPU, então agrupe desenhos iguais (veja `render.c`).
 
+## Som
+
+`src/sound.c` cuida de música e efeitos; `src/music_data.h` guarda a trilha (composições
+originais no formato `rp_song_t` do SDK). No Studio, clique em **Ativar som**.
+
+| Canal | Música | Efeitos que o emprestam |
+|---|---|---|
+| pulse 1 | melodia | — |
+| pulse 2 | harmonia | bomba, item, inimigo, porta, pausa |
+| triângulo | baixo | — |
+| ruído | bateria | passos, explosão |
+
+- Músicas: título, fase (acelera com `HURRY_SECONDS` = 30 s restantes) e vinhetas de
+  início de fase, fase concluída, morte e game over. A pausa silencia a música.
+- O sequenciador é próprio (usa a API de canais do `riscplay_audio.h`) porque o player do
+  SDK só aceita um efeito por vez; assim explosão e inimigo morrendo tocam juntos.
+- Efeitos são tabelas de passos `{valor, variação/quadro, volume, queda, quadros}` em
+  `sound.c`: o valor é Hz no pulse e período no ruído. Prioridade maior não é interrompida.
+- Para editar uma música: cada linha `R(melodia, harmonia, baixo, bateria, duração)`, com
+  duração em semicolcheias (16 = um compasso 4/4). `K`/`S` = ruído grave/agudo.
+
 ## Próximos passos sugeridos
 
 - Inimigos diferentes por fase (velocidade e IA), usando os sprites já recortados
 - Power-ups restantes: wallpass, detonator, bombpass, flamepass
-- Pontos flutuantes (100/200/...) e música
+- Pontos flutuantes (100/200/...)

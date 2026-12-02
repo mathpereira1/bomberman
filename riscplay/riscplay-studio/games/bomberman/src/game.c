@@ -221,6 +221,7 @@ static void move_player(Game *g)
     else if (g->buttons & BTN_RIGHT) { dx = 1;  p->dir = DIR_RIGHT; }
     p->moving = (uint8_t)(dx || dy);
     if (p->moving) {
+        if ((p->anim & 15u) == 0) g->sfx |= SFX_STEP;   /* passo a cada 16 quadros andando */
         p->anim++;
         p->sub += p->speed;
         while (p->sub >= 16) { p->sub -= 16; player_step(g, dx, dy); }
@@ -277,7 +278,8 @@ static void world_tick(Game *g)
         if (!e->dying && g->fire[(e->y + TILE / 2) / TILE][(e->x + TILE / 2) / TILE]) {
             e->dying = 40;
             g->score += 100;
-            g->enemies_left--;
+            g->sfx |= SFX_ENEMY;
+            if (--g->enemies_left == 0 && g->mode == MODE_PLAYING) g->sfx |= SFX_DOOR;   /* porta liberada */
         }
     }
 }

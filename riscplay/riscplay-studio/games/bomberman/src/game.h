@@ -60,10 +60,12 @@ typedef struct {
     uint32_t score, frame;
     uint16_t buttons, pressed;    /* pressed = borda de descida neste quadro */
     uint16_t rng;
-    uint8_t sfx;                  /* eventos de som deste quadro (bits SFX_*) */
+    uint16_t sfx;                 /* eventos de som deste quadro (bits SFX_*) */
 } Game;
 
-enum { SFX_BOMB = 1, SFX_EXPLODE = 2, SFX_ITEM = 4, SFX_DIE = 8, SFX_CLEAR = 16, SFX_START = 32 };
+/* Eventos de som (tocados por sound.c). DIE, CLEAR e START viram vinhetas de musica. */
+enum { SFX_BOMB = 1, SFX_EXPLODE = 2, SFX_ITEM = 4, SFX_DIE = 8, SFX_CLEAR = 16, SFX_START = 32,
+       SFX_ENEMY = 64, SFX_DOOR = 128, SFX_STEP = 256 };
 
 void game_init(Game *g, uint16_t seed);
 void game_tick(Game *g, uint16_t buttons);
