@@ -9,11 +9,14 @@
   prova_K_left_0..2    os mesmos 3 quadros andando para a esquerda (nota nao espelhada)
   mesa.png             bloco quebravel: mesa de laboratorio com computador
   mesa_burn_0..5       mesa sendo destruida (tela pisca, pega fogo, vira destrocos)
-  aluno_{down,up,side}_0..2  jogador: aluno de mochila (lado olha para a direita)
+  aluno_{down,up,side,side_left}_0..2  jogador: aluno de mochila
   aluno_death_0..5     aluno levando a explosao
   lata_0..2            "bomba": lata de energetico chacoalhando e estufando
-  espuma_*_0..3        "explosao": jato de espuma (center, h, v, end_h -> direita, end_v -> baixo)
+  espuma_*_0..3        "explosao": jato de espuma (center, h, v, end_h -> direita,
+                       end_left -> esquerda, end_v -> baixo; cima usa end_v espelhado em Y)
   pu_lata, pu_espuma   icones dos power-ups +1 lata e +alcance (moldura do NES)
+  parede_concreto      pilar: placas de concreto da fachada
+  parede_borda         borda da arena: base de concreto com sulcos horizontais
 
 Cada tipo de inimigo e uma prova com uma nota diferente (GRADES); F e D sao
 vermelhas e mais bravas. Ha quadros proprios para a esquerda porque espelhar
@@ -24,8 +27,12 @@ from PIL import Image, ImageOps
 
 OUT = Path(__file__).resolve().parents[1] / 'assets' / 'sprites'
 
+# NOTA_ESPELHO: o espelhamento horizontal da PPU (invert_render_x) desce a imagem
+# 1 linha e nunca desenha a ultima linha do sprite. Por isso tudo que olha para a
+# esquerda ganha quadros proprios ja espelhados aqui, em vez de usar a PPU.
+
 # ---- "UFABC" no chao --------------------------------------------------------
-LOGO_COLOR = (0x24, 0x5C, 0x00, 255)   # verde um pouco mais escuro que FLOOR_RGB (0x398400)
+LOGO_COLOR = (0x70, 0x08, 0x18, 255)   # vermelho mais escuro que FLOOR_RGB (0x9C1020, piso da UFABC)
 LOGO_SCALE = 5
 LOGO_GAP = 1                            # colunas vazias entre letras (antes de ampliar)
 BIG = {
@@ -355,7 +362,9 @@ def aluno():
         save(step, f'aluno_{name}_1')
         save(ImageOps.mirror(step), f'aluno_{name}_2')   # outro pe
     for n in range(3):
-        save(grid(SIDE['head'] + SIDE[n]), f'aluno_side_{n}')
+        side = grid(SIDE['head'] + SIDE[n])
+        save(side, f'aluno_side_{n}')
+        save(ImageOps.mirror(side), f'aluno_side_left_{n}')   # ver NOTA_ESPELHO
     # morte: susto -> chamuscado -> afunda -> fumaca
     scared_face = HEAD_DOWN[:5] + [
         "...kwwsssswwk...",                              # olhos arregalados
@@ -493,6 +502,8 @@ def espuma():
     for kind in ('center', 'h', 'v', 'end_h', 'end_v'):
         for stage in range(4):
             save(foam(kind, stage), f'espuma_{kind}_{stage}')
+    for stage in range(4):                                   # ver NOTA_ESPELHO
+        save(ImageOps.mirror(foam('end_h', stage)), f'espuma_end_left_{stage}')
 
 
 # Icones de power-up no estilo do NES: moldura oliva, desenho em oliva claro e preto.
@@ -517,6 +528,57 @@ def powerup_icons():
         save(paint(rows, PU_COLORS), name)
 
 
+# ---- Paredes inspiradas no predio da UFABC ------------------------------------
+PAREDE_COLORS = {
+    'k': INK,
+    'W': (228, 228, 228, 255),    # concreto iluminado
+    'C': (188, 188, 188, 255),    # concreto
+    'G': (136, 136, 136, 255),    # junta / concreto escuro
+    'D': (92, 92, 92, 255),       # sombra
+}
+PAREDE_CONCRETO = [               # 4 placas com juntas, luz no alto/esquerda, sombra embaixo/direita
+    "WWWWWWWGWWWWWWWD",
+    "WCCCCCCGWCCCCCCD",
+    "WCCCCCCGWCCCCCCD",
+    "WCCCCCCGWCCCCCCD",
+    "WCCCCCCGWCCCCCCD",
+    "WCCCCCCGWCCCCCCD",
+    "WCCCCCCGWCCCCCCD",
+    "GGGGGGGGGGGGGGGD",
+    "WWWWWWWGWWWWWWWD",
+    "WCCCCCCGWCCCCCCD",
+    "WCCCCCCGWCCCCCCD",
+    "WCCCCCCGWCCCCCCD",
+    "WCCCCCCGWCCCCCCD",
+    "WCCCCCCGWCCCCCCD",
+    "WCCCCCCGWCCCCCCD",
+    "DDDDDDDDDDDDDDDk",
+]
+PAREDE_BORDA = [                  # base do predio: concreto escuro com sulcos horizontais
+    "CCCCCCCCCCCCCCCC",
+    "GGGGGGGGGGGGGGGG",
+    "GGGGGGGGGGGGGGGG",
+    "DDDDDDDDDDDDDDDD",
+    "CCCCCCCCCCCCCCCC",
+    "GGGGGGGGGGGGGGGG",
+    "GGGGGGGGGGGGGGGG",
+    "DDDDDDDDDDDDDDDD",
+    "CCCCCCCCCCCCCCCC",
+    "GGGGGGGGGGGGGGGG",
+    "GGGGGGGGGGGGGGGG",
+    "DDDDDDDDDDDDDDDD",
+    "CCCCCCCCCCCCCCCC",
+    "GGGGGGGGGGGGGGGG",
+    "GGGGGGGGGGGGGGGG",
+    "DDDDDDDDDDDDDDDD",
+]
+
+
+def paredes():
+    save(paint(PAREDE_CONCRETO, PAREDE_COLORS), 'parede_concreto')
+    save(paint(PAREDE_BORDA, PAREDE_COLORS), 'parede_borda')
+
+
 def save(im, name):
     OUT.mkdir(parents=True, exist_ok=True)
     im.save(OUT / f'{name}.png')
@@ -530,4 +592,5 @@ if __name__ == '__main__':
     lata()
     espuma()
     powerup_icons()
+    paredes()
     print(f'Arte UFABC gerada em {OUT}')

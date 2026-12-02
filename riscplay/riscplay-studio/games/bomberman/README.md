@@ -66,7 +66,9 @@ A prioridade é: `placeholder/` < `sprites/` < `sheets.json`. Um nome repetido s
 o anterior. No C, cada sprite vira `ASSET_<NOME>`. Animações `nome_0..nome_N`
 também geram `ASSET_NOME` (primeiro quadro) e `ASSET_NOME_FRAMES`.
 
-- Sprites laterais olham para a **direita**. Para a esquerda, a PPU espelha.
+- Cuidado com o espelhamento **horizontal** da PPU: ele desce a imagem 1 px e nunca desenha
+  a última linha do sprite. Por isso o aluno, as provas e a ponta esquerda da espuma têm
+  quadros próprios para a esquerda. O espelhamento vertical funciona normalmente.
 - `fire_end_h` aponta para a direita e `fire_end_v` para baixo. As outras pontas são espelhadas.
 - Imagens maiores que 127 px (como `title`) são divididas em `TITLE_PARTS`; desenhe com `gfx_draw_parts`.
 - As cores de fundo da folha (`"transparent"`) viram transparência.
@@ -99,13 +101,17 @@ Cada troca de sprite recarrega a paleta inteira na PPU, então agrupe desenhos i
   computador. Ao explodir, a tela estoura, a mesa pega fogo e vira destroços.
   Os sprites `brick*` do NES continuam em `sheets.json`, mas não são mais desenhados.
 - `aluno_{down,up,side}_0..2` / `aluno_death_0..5`: o jogador é um aluno de camiseta
-  amarela, jeans e mochila vermelha (de costas aparece a mochila). O lado olha para a
-  direita e é espelhado para a esquerda. Na morte: susto, chamuscado, afunda e vira fumaça.
+  amarela, jeans e mochila vermelha (de costas aparece a mochila). Tem quadros próprios
+  para a esquerda (`aluno_side_left_*`). Na morte: susto, chamuscado, afunda e vira fumaça.
   Os `player_*` do NES também ficam em `sheets.json`, sem uso.
 - `lata_0..2` / `espuma_*_0..3`: a "bomba" é uma lata de energético que chacoalha, estufa e
   vaza espuma; a "explosão" é um jato de espuma com energético verde-limão no meio
   (mesmos formatos do fogo: `center`, `h`, `v`, `end_h` → direita, `end_v` → baixo).
 - `pu_lata` / `pu_espuma`: ícones dos power-ups +1 lata e +alcance, na moldura dos outros.
+- Paredes inspiradas no prédio: `parede_borda` (base de concreto com sulcos) na borda e
+  `parede_concreto` (placas da fachada) nos pilares.
+- O chão é vermelho como o piso interno (`FLOOR_RGB` = `0x9C1020`), e o "UFABC" é pintado
+  num vermelho mais escuro.
 
 ## Som
 

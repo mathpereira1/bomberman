@@ -112,11 +112,9 @@ static void build_stage(Game *g)
     g->second_frames = 0;
 }
 
-static void new_game(Game *g)
+/* Volta o aluno aos atributos iniciais: jogo novo e toda vez que ele morre. */
+static void reset_powerups(Game *g)
 {
-    g->stage = 1;
-    g->lives = START_LIVES;
-    g->score = 0;
     g->player.max_bombs = 1;
     g->player.range = 1;
     g->player.speed = SPEED_BASE;
@@ -125,6 +123,14 @@ static void new_game(Game *g)
     g->player.flamepass = 0;
     g->player.detonator = 0;
     g->player.mystery_frames = 0;
+}
+
+static void new_game(Game *g)
+{
+    g->stage = 1;
+    g->lives = START_LIVES;
+    g->score = 0;
+    reset_powerups(g);
 }
 
 static void set_mode(Game *g, uint8_t mode, uint16_t frames)
@@ -418,7 +424,12 @@ void game_tick(Game *g, uint16_t buttons)
         world_tick(g);
         if (--g->mode_timer == 0) {
             if (g->lives == 0) set_mode(g, MODE_GAME_OVER, 240);
-            else { g->lives--; g->sfx |= SFX_START; set_mode(g, MODE_STAGE_INTRO, 120); }
+            else {
+                g->lives--;
+                reset_powerups(g);           /* morrer perde os power-ups */
+                g->sfx |= SFX_START;
+                set_mode(g, MODE_STAGE_INTRO, 120);
+            }
         }
         break;
     case MODE_STAGE_CLEAR:

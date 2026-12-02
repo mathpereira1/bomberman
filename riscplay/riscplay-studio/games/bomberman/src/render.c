@@ -5,7 +5,7 @@
 #include "platform.h"
 #include "assets.h"
 
-#define FLOOR_RGB 0x398400u     /* verde do chao do NES (amostrado da folha Playfield) */
+#define FLOOR_RGB 0x9C1020u     /* vermelho do piso interno da UFABC */
 #define BLACK     0x000000u
 
 static int cam_x, cam_y;
@@ -55,6 +55,11 @@ static void camera(const Game *g)
     cam_y = clampi(g->player.y + TILE / 2 - VIEW_H / 2, 0, MAP_H * TILE - VIEW_H);
 }
 
+static int is_border(int x, int y)
+{
+    return x == 0 || y == 0 || x == MAP_W - 1 || y == MAP_H - 1;
+}
+
 static void tiles(const Game *g)
 {
     int c0 = cam_x / TILE, c1 = (cam_x + SCREEN_W - 1) / TILE;
@@ -62,9 +67,16 @@ static void tiles(const Game *g)
     int x, y;
     /* "UFABC" pintado no chao: fica sob paredes, tijolos e personagens */
     gfx_draw_parts(UFABC_PARTS, UFABC_PART_COUNT, LOGO_X - cam_x, HUD_H + LOGO_Y - cam_y);
-    for (y = r0; y <= r1; ++y)                                   /* paredes */
+    /* Paredes: borda = base do predio; pilares = placas de concreto.
+     * Um passe por sprite para a PPU nao recarregar a paleta. */
+    for (y = r0; y <= r1; ++y)
         for (x = c0; x <= c1; ++x)
-            if (g->tile[y][x] == T_WALL) draw_at(ASSET_WALL, x * TILE, y * TILE, 0, 0);
+            if (g->tile[y][x] == T_WALL && is_border(x, y))
+                draw_at(ASSET_PAREDE_BORDA, x * TILE, y * TILE, 0, 0);
+    for (y = r0; y <= r1; ++y)
+        for (x = c0; x <= c1; ++x)
+            if (g->tile[y][x] == T_WALL && !is_border(x, y))
+                draw_at(ASSET_PAREDE_CONCRETO, x * TILE, y * TILE, 0, 0);
     for (y = r0; y <= r1; ++y)                                   /* itens revelados */
         for (x = c0; x <= c1; ++x) {
             uint8_t it = g->item[y][x];
@@ -109,7 +121,7 @@ static void fire(const Game *g)
             case FIRE_H:         base = ASSET_ESPUMA_H; break;
             case FIRE_V:         base = ASSET_ESPUMA_V; break;
             case FIRE_END_RIGHT: base = ASSET_ESPUMA_END_H; break;
-            case FIRE_END_LEFT:  base = ASSET_ESPUMA_END_H; fx = 1; break;
+            case FIRE_END_LEFT:  base = ASSET_ESPUMA_END_LEFT; break;   /* sem espelho X: ver player() */
             case FIRE_END_DOWN:  base = ASSET_ESPUMA_END_V; break;
             case FIRE_END_UP:    base = ASSET_ESPUMA_END_V; fy = 1; break;
             default:             base = ASSET_ESPUMA_CENTER; break;
@@ -155,15 +167,17 @@ static void player(const Game *g)
     static const uint8_t walk[4] = {0, 1, 0, 2};
     const Player *p = &g->player;
     unsigned base = p->dir == DIR_UP ? ASSET_ALUNO_UP
-                  : p->dir == DIR_DOWN ? ASSET_ALUNO_DOWN : ASSET_ALUNO_SIDE;
+                  : p->dir == DIR_DOWN ? ASSET_ALUNO_DOWN
+                  : p->dir == DIR_LEFT ? ASSET_ALUNO_SIDE_LEFT : ASSET_ALUNO_SIDE;
     unsigned f = p->moving ? walk[(p->anim / 8u) & 3] : 0;
     if (g->mode == MODE_DYING) {
         unsigned d = (unsigned)(90 - g->mode_timer) * ASSET_ALUNO_DEATH_FRAMES / 90u;
         draw_at(ASSET_ALUNO_DEATH + d, p->x, p->y, 0, 0);
         return;
     }
-    /* sprites laterais olham para a direita; esquerda = espelho */
-    draw_at(base + f, p->x, p->y, p->dir == DIR_LEFT, 0);
+    /* Esquerda tem quadros proprios: o espelhamento X da PPU desce a imagem 1 px
+     * e perde a ultima linha do sprite (onde ficam os pes). */
+    draw_at(base + f, p->x, p->y, 0, 0);
 }
 
 static void hud(const Game *g)
