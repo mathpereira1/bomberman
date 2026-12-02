@@ -86,6 +86,27 @@ fase concluída e game over. O jogador escorrega nos cantos, como no NES.
 Custos a ter em mente (32 KiB de RAM, dos quais 4 KiB são pilha): o firmware tem cerca de 15 KB.
 Cada troca de sprite recarrega a paleta inteira na PPU, então agrupe desenhos iguais (veja `render.c`).
 
+## Tema UFABC
+
+`tools/make_ufabc_art.py` gera a arte em `assets/sprites/` (rode-o e depois o build):
+
+- `ufabc.png`: "UFABC" pintado no chão, centrado na arena (`LOGO_X`/`LOGO_Y` em `game.h`).
+  Nenhum tijolo é sorteado sobre ele; os pilares fixos continuam por cima.
+- `prova_K_*`: os inimigos são provas, um tipo por nota (`ENEMY_KINDS` = 5):
+  F e D vermelhas e bravas, C, B e A brancas. Cada tipo tem 3 quadros para a direita,
+  3 para a esquerda (a nota não pode sair espelhada) e a prova rasgada da morte.
+- `mesa.png` / `mesa_burn_0..5`: os blocos quebráveis são mesas de laboratório com
+  computador. Ao explodir, a tela estoura, a mesa pega fogo e vira destroços.
+  Os sprites `brick*` do NES continuam em `sheets.json`, mas não são mais desenhados.
+- `aluno_{down,up,side}_0..2` / `aluno_death_0..5`: o jogador é um aluno de camiseta
+  amarela, jeans e mochila vermelha (de costas aparece a mochila). O lado olha para a
+  direita e é espelhado para a esquerda. Na morte: susto, chamuscado, afunda e vira fumaça.
+  Os `player_*` do NES também ficam em `sheets.json`, sem uso.
+- `lata_0..2` / `espuma_*_0..3`: a "bomba" é uma lata de energético que chacoalha, estufa e
+  vaza espuma; a "explosão" é um jato de espuma com energético verde-limão no meio
+  (mesmos formatos do fogo: `center`, `h`, `v`, `end_h` → direita, `end_v` → baixo).
+- `pu_lata` / `pu_espuma`: ícones dos power-ups +1 lata e +alcance, na moldura dos outros.
+
 ## Som
 
 `src/sound.c` cuida de música e efeitos; `src/music_data.h` guarda a trilha (composições

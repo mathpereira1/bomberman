@@ -20,6 +20,12 @@
 #define SPEED_FAST    22
 #define ENEMY_SPEED   8           /* 0,5 px/quadro */
 #define MYSTERY_FRAMES 600        /* invulnerabilidade temporaria por 10 s */
+#define ENEMY_KINDS   5           /* provas F, D, C, B, A (assets/sprites/prova_K_*) */
+
+/* "UFABC" pintado no chao (assets/sprites/ufabc.png), centrado na arena.
+ * Nenhum tijolo e sorteado sobre ele. Tamanho = UFABC_WIDTH x UFABC_HEIGHT. */
+#define LOGO_X        ((MAP_W * TILE - UFABC_WIDTH) / 2)
+#define LOGO_Y        ((MAP_H * TILE - UFABC_HEIGHT) / 2)
 #define POWERUP_CHANCE_PERCENT 10      /* chance de cada tijolo destruido soltar um power-up */
 #define POWERUP_PER_STAGE_LIMIT 3
 

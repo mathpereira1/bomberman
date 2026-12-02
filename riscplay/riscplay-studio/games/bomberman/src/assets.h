@@ -7,164 +7,256 @@ typedef struct { uint32_t palette, pixels; uint8_t width, height; } Asset;
 typedef struct { uint16_t asset; uint16_t x, y; } AssetPart;
 
 enum {
-    ASSET_BALLOOM_0 = 0,  /* 16x16 */
-    ASSET_BALLOOM_1 = 1,  /* 16x16 */
-    ASSET_BALLOOM_2 = 2,  /* 16x16 */
-    ASSET_BALLOOM_DEATH = 3,  /* 16x16 */
-    ASSET_BALLOOM_LEFT_0 = 4,  /* 16x16 */
-    ASSET_BALLOOM_LEFT_1 = 5,  /* 16x16 */
-    ASSET_BALLOOM_LEFT_2 = 6,  /* 16x16 */
-    ASSET_BOMB_0 = 7,  /* 16x16 */
-    ASSET_BOMB_1 = 8,  /* 16x16 */
-    ASSET_BOMB_2 = 9,  /* 16x16 */
-    ASSET_BRICK = 10,  /* 16x16 */
-    ASSET_BRICK_BURN_0 = 11,  /* 16x16 */
-    ASSET_BRICK_BURN_1 = 12,  /* 16x16 */
-    ASSET_BRICK_BURN_2 = 13,  /* 16x16 */
-    ASSET_BRICK_BURN_3 = 14,  /* 16x16 */
-    ASSET_BRICK_BURN_4 = 15,  /* 16x16 */
-    ASSET_BRICK_BURN_5 = 16,  /* 16x16 */
-    ASSET_DAHL_0 = 17,  /* 16x16 */
-    ASSET_DAHL_1 = 18,  /* 16x16 */
-    ASSET_DAHL_2 = 19,  /* 16x16 */
-    ASSET_DAHL_DEATH = 20,  /* 16x16 */
-    ASSET_DAHL_LEFT_0 = 21,  /* 16x16 */
-    ASSET_DAHL_LEFT_1 = 22,  /* 16x16 */
-    ASSET_DAHL_LEFT_2 = 23,  /* 16x16 */
-    ASSET_DOOR = 24,  /* 16x16 */
-    ASSET_FIRE_CENTER_0 = 25,  /* 16x16 */
-    ASSET_FIRE_CENTER_1 = 26,  /* 16x16 */
-    ASSET_FIRE_CENTER_2 = 27,  /* 16x16 */
-    ASSET_FIRE_CENTER_3 = 28,  /* 16x16 */
-    ASSET_FIRE_END_H_0 = 29,  /* 16x16 */
-    ASSET_FIRE_END_H_1 = 30,  /* 16x16 */
-    ASSET_FIRE_END_H_2 = 31,  /* 16x16 */
-    ASSET_FIRE_END_H_3 = 32,  /* 16x16 */
-    ASSET_FIRE_END_V_0 = 33,  /* 16x16 */
-    ASSET_FIRE_END_V_1 = 34,  /* 16x16 */
-    ASSET_FIRE_END_V_2 = 35,  /* 16x16 */
-    ASSET_FIRE_END_V_3 = 36,  /* 16x16 */
-    ASSET_FIRE_H_0 = 37,  /* 16x16 */
-    ASSET_FIRE_H_1 = 38,  /* 16x16 */
-    ASSET_FIRE_H_2 = 39,  /* 16x16 */
-    ASSET_FIRE_H_3 = 40,  /* 16x16 */
-    ASSET_FIRE_V_0 = 41,  /* 16x16 */
-    ASSET_FIRE_V_1 = 42,  /* 16x16 */
-    ASSET_FIRE_V_2 = 43,  /* 16x16 */
-    ASSET_FIRE_V_3 = 44,  /* 16x16 */
-    ASSET_FLOOR = 45,  /* 16x16 */
-    ASSET_FONT_0 = 46,  /* 8x8 */
-    ASSET_FONT_1 = 47,  /* 8x8 */
-    ASSET_FONT_2 = 48,  /* 8x8 */
-    ASSET_FONT_3 = 49,  /* 8x8 */
-    ASSET_FONT_4 = 50,  /* 8x8 */
-    ASSET_FONT_5 = 51,  /* 8x8 */
-    ASSET_FONT_6 = 52,  /* 8x8 */
-    ASSET_FONT_7 = 53,  /* 8x8 */
-    ASSET_FONT_8 = 54,  /* 8x8 */
-    ASSET_FONT_9 = 55,  /* 8x8 */
-    ASSET_FONT_A = 56,  /* 8x8 */
-    ASSET_FONT_B = 57,  /* 8x8 */
-    ASSET_FONT_C = 58,  /* 8x8 */
-    ASSET_FONT_D = 59,  /* 8x8 */
-    ASSET_FONT_E = 60,  /* 8x8 */
-    ASSET_FONT_F = 61,  /* 8x8 */
-    ASSET_FONT_G = 62,  /* 8x8 */
-    ASSET_FONT_H = 63,  /* 8x8 */
-    ASSET_FONT_I = 64,  /* 8x8 */
-    ASSET_FONT_J = 65,  /* 8x8 */
-    ASSET_FONT_K = 66,  /* 8x8 */
-    ASSET_FONT_L = 67,  /* 8x8 */
-    ASSET_FONT_M = 68,  /* 8x8 */
-    ASSET_FONT_N = 69,  /* 8x8 */
-    ASSET_FONT_O = 70,  /* 8x8 */
-    ASSET_FONT_P = 71,  /* 8x8 */
-    ASSET_FONT_Q = 72,  /* 8x8 */
-    ASSET_FONT_R = 73,  /* 8x8 */
-    ASSET_FONT_S = 74,  /* 8x8 */
-    ASSET_FONT_T = 75,  /* 8x8 */
-    ASSET_FONT_U = 76,  /* 8x8 */
-    ASSET_FONT_V = 77,  /* 8x8 */
-    ASSET_FONT_W = 78,  /* 8x8 */
-    ASSET_FONT_X = 79,  /* 8x8 */
-    ASSET_FONT_Y = 80,  /* 8x8 */
-    ASSET_FONT_Z = 81,  /* 8x8 */
-    ASSET_HUD_BAR = 82,  /* 80x16 */
-    ASSET_KONDORIA_0 = 83,  /* 16x16 */
-    ASSET_KONDORIA_1 = 84,  /* 16x16 */
-    ASSET_KONDORIA_2 = 85,  /* 16x16 */
-    ASSET_KONDORIA_DEATH = 86,  /* 16x16 */
-    ASSET_KONDORIA_LEFT_0 = 87,  /* 16x16 */
-    ASSET_KONDORIA_LEFT_1 = 88,  /* 16x16 */
-    ASSET_KONDORIA_LEFT_2 = 89,  /* 16x16 */
-    ASSET_MINVO_0 = 90,  /* 16x16 */
-    ASSET_MINVO_1 = 91,  /* 16x16 */
-    ASSET_MINVO_2 = 92,  /* 16x16 */
-    ASSET_MINVO_DEATH = 93,  /* 16x16 */
-    ASSET_MINVO_LEFT_0 = 94,  /* 16x16 */
-    ASSET_MINVO_LEFT_1 = 95,  /* 16x16 */
-    ASSET_MINVO_LEFT_2 = 96,  /* 16x16 */
-    ASSET_ONIL_0 = 97,  /* 16x16 */
-    ASSET_ONIL_1 = 98,  /* 16x16 */
-    ASSET_ONIL_2 = 99,  /* 16x16 */
-    ASSET_ONIL_DEATH = 100,  /* 16x16 */
-    ASSET_ONIL_LEFT_0 = 101,  /* 16x16 */
-    ASSET_ONIL_LEFT_1 = 102,  /* 16x16 */
-    ASSET_ONIL_LEFT_2 = 103,  /* 16x16 */
-    ASSET_OVAPI_0 = 104,  /* 16x16 */
-    ASSET_OVAPI_1 = 105,  /* 16x16 */
-    ASSET_OVAPI_2 = 106,  /* 16x16 */
-    ASSET_OVAPI_DEATH = 107,  /* 16x16 */
-    ASSET_OVAPI_LEFT_0 = 108,  /* 16x16 */
-    ASSET_OVAPI_LEFT_1 = 109,  /* 16x16 */
-    ASSET_OVAPI_LEFT_2 = 110,  /* 16x16 */
-    ASSET_PASS_0 = 111,  /* 16x16 */
-    ASSET_PASS_1 = 112,  /* 16x16 */
-    ASSET_PASS_2 = 113,  /* 16x16 */
-    ASSET_PASS_DEATH = 114,  /* 16x16 */
-    ASSET_PASS_LEFT_0 = 115,  /* 16x16 */
-    ASSET_PASS_LEFT_1 = 116,  /* 16x16 */
-    ASSET_PASS_LEFT_2 = 117,  /* 16x16 */
-    ASSET_PLAYER_DEATH_0 = 118,  /* 16x16 */
-    ASSET_PLAYER_DEATH_1 = 119,  /* 16x16 */
-    ASSET_PLAYER_DEATH_2 = 120,  /* 16x16 */
-    ASSET_PLAYER_DEATH_3 = 121,  /* 16x16 */
-    ASSET_PLAYER_DEATH_4 = 122,  /* 16x16 */
-    ASSET_PLAYER_DEATH_5 = 123,  /* 16x16 */
-    ASSET_PLAYER_DEATH_6 = 124,  /* 16x16 */
-    ASSET_PLAYER_DOWN_0 = 125,  /* 16x16 */
-    ASSET_PLAYER_DOWN_1 = 126,  /* 16x16 */
-    ASSET_PLAYER_DOWN_2 = 127,  /* 16x16 */
-    ASSET_PLAYER_SIDE_0 = 128,  /* 16x16 */
-    ASSET_PLAYER_SIDE_1 = 129,  /* 16x16 */
-    ASSET_PLAYER_SIDE_2 = 130,  /* 16x16 */
-    ASSET_PLAYER_SIDE_LEFT_0 = 131,  /* 16x16 */
-    ASSET_PLAYER_SIDE_LEFT_1 = 132,  /* 16x16 */
-    ASSET_PLAYER_SIDE_LEFT_2 = 133,  /* 16x16 */
-    ASSET_PLAYER_UP_0 = 134,  /* 16x16 */
-    ASSET_PLAYER_UP_1 = 135,  /* 16x16 */
-    ASSET_PLAYER_UP_2 = 136,  /* 16x16 */
-    ASSET_PONTAN_0 = 137,  /* 16x16 */
-    ASSET_PONTAN_1 = 138,  /* 16x16 */
-    ASSET_PONTAN_2 = 139,  /* 16x16 */
-    ASSET_PONTAN_DEATH = 140,  /* 16x16 */
-    ASSET_PONTAN_LEFT_0 = 141,  /* 16x16 */
-    ASSET_PONTAN_LEFT_1 = 142,  /* 16x16 */
-    ASSET_PONTAN_LEFT_2 = 143,  /* 16x16 */
-    ASSET_PU_BOMBPASS = 144,  /* 16x16 */
-    ASSET_PU_BOMBS = 145,  /* 16x16 */
-    ASSET_PU_DETONATOR = 146,  /* 16x16 */
-    ASSET_PU_FLAMEPASS = 147,  /* 16x16 */
-    ASSET_PU_FLAMES = 148,  /* 16x16 */
-    ASSET_PU_MYSTERY = 149,  /* 16x16 */
-    ASSET_PU_SPEED = 150,  /* 16x16 */
-    ASSET_PU_WALLPASS = 151,  /* 16x16 */
-    ASSET_TITLE_PART0 = 152,  /* 127x119 */
-    ASSET_TITLE_PART1 = 153,  /* 83x119 */
-    ASSET_WALL = 154,  /* 16x16 */
+    ASSET_ALUNO_DEATH_0 = 0,  /* 16x16 */
+    ASSET_ALUNO_DEATH_1 = 1,  /* 16x16 */
+    ASSET_ALUNO_DEATH_2 = 2,  /* 16x16 */
+    ASSET_ALUNO_DEATH_3 = 3,  /* 16x16 */
+    ASSET_ALUNO_DEATH_4 = 4,  /* 16x16 */
+    ASSET_ALUNO_DEATH_5 = 5,  /* 16x16 */
+    ASSET_ALUNO_DOWN_0 = 6,  /* 16x16 */
+    ASSET_ALUNO_DOWN_1 = 7,  /* 16x16 */
+    ASSET_ALUNO_DOWN_2 = 8,  /* 16x16 */
+    ASSET_ALUNO_SIDE_0 = 9,  /* 16x16 */
+    ASSET_ALUNO_SIDE_1 = 10,  /* 16x16 */
+    ASSET_ALUNO_SIDE_2 = 11,  /* 16x16 */
+    ASSET_ALUNO_UP_0 = 12,  /* 16x16 */
+    ASSET_ALUNO_UP_1 = 13,  /* 16x16 */
+    ASSET_ALUNO_UP_2 = 14,  /* 16x16 */
+    ASSET_BALLOOM_0 = 15,  /* 16x16 */
+    ASSET_BALLOOM_1 = 16,  /* 16x16 */
+    ASSET_BALLOOM_2 = 17,  /* 16x16 */
+    ASSET_BALLOOM_DEATH = 18,  /* 16x16 */
+    ASSET_BALLOOM_LEFT_0 = 19,  /* 16x16 */
+    ASSET_BALLOOM_LEFT_1 = 20,  /* 16x16 */
+    ASSET_BALLOOM_LEFT_2 = 21,  /* 16x16 */
+    ASSET_BOMB_0 = 22,  /* 16x16 */
+    ASSET_BOMB_1 = 23,  /* 16x16 */
+    ASSET_BOMB_2 = 24,  /* 16x16 */
+    ASSET_BRICK = 25,  /* 16x16 */
+    ASSET_BRICK_BURN_0 = 26,  /* 16x16 */
+    ASSET_BRICK_BURN_1 = 27,  /* 16x16 */
+    ASSET_BRICK_BURN_2 = 28,  /* 16x16 */
+    ASSET_BRICK_BURN_3 = 29,  /* 16x16 */
+    ASSET_BRICK_BURN_4 = 30,  /* 16x16 */
+    ASSET_BRICK_BURN_5 = 31,  /* 16x16 */
+    ASSET_DAHL_0 = 32,  /* 16x16 */
+    ASSET_DAHL_1 = 33,  /* 16x16 */
+    ASSET_DAHL_2 = 34,  /* 16x16 */
+    ASSET_DAHL_DEATH = 35,  /* 16x16 */
+    ASSET_DAHL_LEFT_0 = 36,  /* 16x16 */
+    ASSET_DAHL_LEFT_1 = 37,  /* 16x16 */
+    ASSET_DAHL_LEFT_2 = 38,  /* 16x16 */
+    ASSET_DOOR = 39,  /* 16x16 */
+    ASSET_ESPUMA_CENTER_0 = 40,  /* 16x16 */
+    ASSET_ESPUMA_CENTER_1 = 41,  /* 16x16 */
+    ASSET_ESPUMA_CENTER_2 = 42,  /* 16x16 */
+    ASSET_ESPUMA_CENTER_3 = 43,  /* 16x16 */
+    ASSET_ESPUMA_END_H_0 = 44,  /* 16x16 */
+    ASSET_ESPUMA_END_H_1 = 45,  /* 16x16 */
+    ASSET_ESPUMA_END_H_2 = 46,  /* 16x16 */
+    ASSET_ESPUMA_END_H_3 = 47,  /* 16x16 */
+    ASSET_ESPUMA_END_V_0 = 48,  /* 16x16 */
+    ASSET_ESPUMA_END_V_1 = 49,  /* 16x16 */
+    ASSET_ESPUMA_END_V_2 = 50,  /* 16x16 */
+    ASSET_ESPUMA_END_V_3 = 51,  /* 16x16 */
+    ASSET_ESPUMA_H_0 = 52,  /* 16x16 */
+    ASSET_ESPUMA_H_1 = 53,  /* 16x16 */
+    ASSET_ESPUMA_H_2 = 54,  /* 16x16 */
+    ASSET_ESPUMA_H_3 = 55,  /* 16x16 */
+    ASSET_ESPUMA_V_0 = 56,  /* 16x16 */
+    ASSET_ESPUMA_V_1 = 57,  /* 16x16 */
+    ASSET_ESPUMA_V_2 = 58,  /* 16x16 */
+    ASSET_ESPUMA_V_3 = 59,  /* 16x16 */
+    ASSET_FIRE_CENTER_0 = 60,  /* 16x16 */
+    ASSET_FIRE_CENTER_1 = 61,  /* 16x16 */
+    ASSET_FIRE_CENTER_2 = 62,  /* 16x16 */
+    ASSET_FIRE_CENTER_3 = 63,  /* 16x16 */
+    ASSET_FIRE_END_H_0 = 64,  /* 16x16 */
+    ASSET_FIRE_END_H_1 = 65,  /* 16x16 */
+    ASSET_FIRE_END_H_2 = 66,  /* 16x16 */
+    ASSET_FIRE_END_H_3 = 67,  /* 16x16 */
+    ASSET_FIRE_END_V_0 = 68,  /* 16x16 */
+    ASSET_FIRE_END_V_1 = 69,  /* 16x16 */
+    ASSET_FIRE_END_V_2 = 70,  /* 16x16 */
+    ASSET_FIRE_END_V_3 = 71,  /* 16x16 */
+    ASSET_FIRE_H_0 = 72,  /* 16x16 */
+    ASSET_FIRE_H_1 = 73,  /* 16x16 */
+    ASSET_FIRE_H_2 = 74,  /* 16x16 */
+    ASSET_FIRE_H_3 = 75,  /* 16x16 */
+    ASSET_FIRE_V_0 = 76,  /* 16x16 */
+    ASSET_FIRE_V_1 = 77,  /* 16x16 */
+    ASSET_FIRE_V_2 = 78,  /* 16x16 */
+    ASSET_FIRE_V_3 = 79,  /* 16x16 */
+    ASSET_FLOOR = 80,  /* 16x16 */
+    ASSET_FONT_0 = 81,  /* 8x8 */
+    ASSET_FONT_1 = 82,  /* 8x8 */
+    ASSET_FONT_2 = 83,  /* 8x8 */
+    ASSET_FONT_3 = 84,  /* 8x8 */
+    ASSET_FONT_4 = 85,  /* 8x8 */
+    ASSET_FONT_5 = 86,  /* 8x8 */
+    ASSET_FONT_6 = 87,  /* 8x8 */
+    ASSET_FONT_7 = 88,  /* 8x8 */
+    ASSET_FONT_8 = 89,  /* 8x8 */
+    ASSET_FONT_9 = 90,  /* 8x8 */
+    ASSET_FONT_A = 91,  /* 8x8 */
+    ASSET_FONT_B = 92,  /* 8x8 */
+    ASSET_FONT_C = 93,  /* 8x8 */
+    ASSET_FONT_D = 94,  /* 8x8 */
+    ASSET_FONT_E = 95,  /* 8x8 */
+    ASSET_FONT_F = 96,  /* 8x8 */
+    ASSET_FONT_G = 97,  /* 8x8 */
+    ASSET_FONT_H = 98,  /* 8x8 */
+    ASSET_FONT_I = 99,  /* 8x8 */
+    ASSET_FONT_J = 100,  /* 8x8 */
+    ASSET_FONT_K = 101,  /* 8x8 */
+    ASSET_FONT_L = 102,  /* 8x8 */
+    ASSET_FONT_M = 103,  /* 8x8 */
+    ASSET_FONT_N = 104,  /* 8x8 */
+    ASSET_FONT_O = 105,  /* 8x8 */
+    ASSET_FONT_P = 106,  /* 8x8 */
+    ASSET_FONT_Q = 107,  /* 8x8 */
+    ASSET_FONT_R = 108,  /* 8x8 */
+    ASSET_FONT_S = 109,  /* 8x8 */
+    ASSET_FONT_T = 110,  /* 8x8 */
+    ASSET_FONT_U = 111,  /* 8x8 */
+    ASSET_FONT_V = 112,  /* 8x8 */
+    ASSET_FONT_W = 113,  /* 8x8 */
+    ASSET_FONT_X = 114,  /* 8x8 */
+    ASSET_FONT_Y = 115,  /* 8x8 */
+    ASSET_FONT_Z = 116,  /* 8x8 */
+    ASSET_HUD_BAR = 117,  /* 80x16 */
+    ASSET_KONDORIA_0 = 118,  /* 16x16 */
+    ASSET_KONDORIA_1 = 119,  /* 16x16 */
+    ASSET_KONDORIA_2 = 120,  /* 16x16 */
+    ASSET_KONDORIA_DEATH = 121,  /* 16x16 */
+    ASSET_KONDORIA_LEFT_0 = 122,  /* 16x16 */
+    ASSET_KONDORIA_LEFT_1 = 123,  /* 16x16 */
+    ASSET_KONDORIA_LEFT_2 = 124,  /* 16x16 */
+    ASSET_LATA_0 = 125,  /* 16x16 */
+    ASSET_LATA_1 = 126,  /* 16x16 */
+    ASSET_LATA_2 = 127,  /* 16x16 */
+    ASSET_MESA = 128,  /* 16x16 */
+    ASSET_MESA_BURN_0 = 129,  /* 16x16 */
+    ASSET_MESA_BURN_1 = 130,  /* 16x16 */
+    ASSET_MESA_BURN_2 = 131,  /* 16x16 */
+    ASSET_MESA_BURN_3 = 132,  /* 16x16 */
+    ASSET_MESA_BURN_4 = 133,  /* 16x16 */
+    ASSET_MESA_BURN_5 = 134,  /* 16x16 */
+    ASSET_MINVO_0 = 135,  /* 16x16 */
+    ASSET_MINVO_1 = 136,  /* 16x16 */
+    ASSET_MINVO_2 = 137,  /* 16x16 */
+    ASSET_MINVO_DEATH = 138,  /* 16x16 */
+    ASSET_MINVO_LEFT_0 = 139,  /* 16x16 */
+    ASSET_MINVO_LEFT_1 = 140,  /* 16x16 */
+    ASSET_MINVO_LEFT_2 = 141,  /* 16x16 */
+    ASSET_ONIL_0 = 142,  /* 16x16 */
+    ASSET_ONIL_1 = 143,  /* 16x16 */
+    ASSET_ONIL_2 = 144,  /* 16x16 */
+    ASSET_ONIL_DEATH = 145,  /* 16x16 */
+    ASSET_ONIL_LEFT_0 = 146,  /* 16x16 */
+    ASSET_ONIL_LEFT_1 = 147,  /* 16x16 */
+    ASSET_ONIL_LEFT_2 = 148,  /* 16x16 */
+    ASSET_OVAPI_0 = 149,  /* 16x16 */
+    ASSET_OVAPI_1 = 150,  /* 16x16 */
+    ASSET_OVAPI_2 = 151,  /* 16x16 */
+    ASSET_OVAPI_DEATH = 152,  /* 16x16 */
+    ASSET_OVAPI_LEFT_0 = 153,  /* 16x16 */
+    ASSET_OVAPI_LEFT_1 = 154,  /* 16x16 */
+    ASSET_OVAPI_LEFT_2 = 155,  /* 16x16 */
+    ASSET_PASS_0 = 156,  /* 16x16 */
+    ASSET_PASS_1 = 157,  /* 16x16 */
+    ASSET_PASS_2 = 158,  /* 16x16 */
+    ASSET_PASS_DEATH = 159,  /* 16x16 */
+    ASSET_PASS_LEFT_0 = 160,  /* 16x16 */
+    ASSET_PASS_LEFT_1 = 161,  /* 16x16 */
+    ASSET_PASS_LEFT_2 = 162,  /* 16x16 */
+    ASSET_PLAYER_DEATH_0 = 163,  /* 16x16 */
+    ASSET_PLAYER_DEATH_1 = 164,  /* 16x16 */
+    ASSET_PLAYER_DEATH_2 = 165,  /* 16x16 */
+    ASSET_PLAYER_DEATH_3 = 166,  /* 16x16 */
+    ASSET_PLAYER_DEATH_4 = 167,  /* 16x16 */
+    ASSET_PLAYER_DEATH_5 = 168,  /* 16x16 */
+    ASSET_PLAYER_DEATH_6 = 169,  /* 16x16 */
+    ASSET_PLAYER_DOWN_0 = 170,  /* 16x16 */
+    ASSET_PLAYER_DOWN_1 = 171,  /* 16x16 */
+    ASSET_PLAYER_DOWN_2 = 172,  /* 16x16 */
+    ASSET_PLAYER_SIDE_0 = 173,  /* 16x16 */
+    ASSET_PLAYER_SIDE_1 = 174,  /* 16x16 */
+    ASSET_PLAYER_SIDE_2 = 175,  /* 16x16 */
+    ASSET_PLAYER_SIDE_LEFT_0 = 176,  /* 16x16 */
+    ASSET_PLAYER_SIDE_LEFT_1 = 177,  /* 16x16 */
+    ASSET_PLAYER_SIDE_LEFT_2 = 178,  /* 16x16 */
+    ASSET_PLAYER_UP_0 = 179,  /* 16x16 */
+    ASSET_PLAYER_UP_1 = 180,  /* 16x16 */
+    ASSET_PLAYER_UP_2 = 181,  /* 16x16 */
+    ASSET_PONTAN_0 = 182,  /* 16x16 */
+    ASSET_PONTAN_1 = 183,  /* 16x16 */
+    ASSET_PONTAN_2 = 184,  /* 16x16 */
+    ASSET_PONTAN_DEATH = 185,  /* 16x16 */
+    ASSET_PONTAN_LEFT_0 = 186,  /* 16x16 */
+    ASSET_PONTAN_LEFT_1 = 187,  /* 16x16 */
+    ASSET_PONTAN_LEFT_2 = 188,  /* 16x16 */
+    ASSET_PROVA_0_0 = 189,  /* 16x16 */
+    ASSET_PROVA_0_1 = 190,  /* 16x16 */
+    ASSET_PROVA_0_2 = 191,  /* 16x16 */
+    ASSET_PROVA_0_DEATH = 192,  /* 16x16 */
+    ASSET_PROVA_0_LEFT_0 = 193,  /* 16x16 */
+    ASSET_PROVA_0_LEFT_1 = 194,  /* 16x16 */
+    ASSET_PROVA_0_LEFT_2 = 195,  /* 16x16 */
+    ASSET_PROVA_1_0 = 196,  /* 16x16 */
+    ASSET_PROVA_1_1 = 197,  /* 16x16 */
+    ASSET_PROVA_1_2 = 198,  /* 16x16 */
+    ASSET_PROVA_1_DEATH = 199,  /* 16x16 */
+    ASSET_PROVA_1_LEFT_0 = 200,  /* 16x16 */
+    ASSET_PROVA_1_LEFT_1 = 201,  /* 16x16 */
+    ASSET_PROVA_1_LEFT_2 = 202,  /* 16x16 */
+    ASSET_PROVA_2_0 = 203,  /* 16x16 */
+    ASSET_PROVA_2_1 = 204,  /* 16x16 */
+    ASSET_PROVA_2_2 = 205,  /* 16x16 */
+    ASSET_PROVA_2_DEATH = 206,  /* 16x16 */
+    ASSET_PROVA_2_LEFT_0 = 207,  /* 16x16 */
+    ASSET_PROVA_2_LEFT_1 = 208,  /* 16x16 */
+    ASSET_PROVA_2_LEFT_2 = 209,  /* 16x16 */
+    ASSET_PROVA_3_0 = 210,  /* 16x16 */
+    ASSET_PROVA_3_1 = 211,  /* 16x16 */
+    ASSET_PROVA_3_2 = 212,  /* 16x16 */
+    ASSET_PROVA_3_DEATH = 213,  /* 16x16 */
+    ASSET_PROVA_3_LEFT_0 = 214,  /* 16x16 */
+    ASSET_PROVA_3_LEFT_1 = 215,  /* 16x16 */
+    ASSET_PROVA_3_LEFT_2 = 216,  /* 16x16 */
+    ASSET_PROVA_4_0 = 217,  /* 16x16 */
+    ASSET_PROVA_4_1 = 218,  /* 16x16 */
+    ASSET_PROVA_4_2 = 219,  /* 16x16 */
+    ASSET_PROVA_4_DEATH = 220,  /* 16x16 */
+    ASSET_PROVA_4_LEFT_0 = 221,  /* 16x16 */
+    ASSET_PROVA_4_LEFT_1 = 222,  /* 16x16 */
+    ASSET_PROVA_4_LEFT_2 = 223,  /* 16x16 */
+    ASSET_PU_BOMBPASS = 224,  /* 16x16 */
+    ASSET_PU_BOMBS = 225,  /* 16x16 */
+    ASSET_PU_DETONATOR = 226,  /* 16x16 */
+    ASSET_PU_ESPUMA = 227,  /* 16x16 */
+    ASSET_PU_FLAMEPASS = 228,  /* 16x16 */
+    ASSET_PU_FLAMES = 229,  /* 16x16 */
+    ASSET_PU_LATA = 230,  /* 16x16 */
+    ASSET_PU_MYSTERY = 231,  /* 16x16 */
+    ASSET_PU_SPEED = 232,  /* 16x16 */
+    ASSET_PU_WALLPASS = 233,  /* 16x16 */
+    ASSET_TITLE_PART0 = 234,  /* 127x119 */
+    ASSET_TITLE_PART1 = 235,  /* 83x119 */
+    ASSET_UFABC_PART0 = 236,  /* 127x35 */
+    ASSET_UFABC_PART1 = 237,  /* 18x35 */
+    ASSET_WALL = 238,  /* 16x16 */
     ASSET_COUNT
 };
 
+#define ASSET_ALUNO_DEATH ASSET_ALUNO_DEATH_0
+#define ASSET_ALUNO_DEATH_FRAMES 6
+#define ASSET_ALUNO_DOWN ASSET_ALUNO_DOWN_0
+#define ASSET_ALUNO_DOWN_FRAMES 3
+#define ASSET_ALUNO_SIDE ASSET_ALUNO_SIDE_0
+#define ASSET_ALUNO_SIDE_FRAMES 3
+#define ASSET_ALUNO_UP ASSET_ALUNO_UP_0
+#define ASSET_ALUNO_UP_FRAMES 3
 #define ASSET_BALLOOM ASSET_BALLOOM_0
 #define ASSET_BALLOOM_FRAMES 3
 #define ASSET_BALLOOM_LEFT ASSET_BALLOOM_LEFT_0
@@ -177,6 +269,16 @@ enum {
 #define ASSET_DAHL_FRAMES 3
 #define ASSET_DAHL_LEFT ASSET_DAHL_LEFT_0
 #define ASSET_DAHL_LEFT_FRAMES 3
+#define ASSET_ESPUMA_CENTER ASSET_ESPUMA_CENTER_0
+#define ASSET_ESPUMA_CENTER_FRAMES 4
+#define ASSET_ESPUMA_END_H ASSET_ESPUMA_END_H_0
+#define ASSET_ESPUMA_END_H_FRAMES 4
+#define ASSET_ESPUMA_END_V ASSET_ESPUMA_END_V_0
+#define ASSET_ESPUMA_END_V_FRAMES 4
+#define ASSET_ESPUMA_H ASSET_ESPUMA_H_0
+#define ASSET_ESPUMA_H_FRAMES 4
+#define ASSET_ESPUMA_V ASSET_ESPUMA_V_0
+#define ASSET_ESPUMA_V_FRAMES 4
 #define ASSET_FIRE_CENTER ASSET_FIRE_CENTER_0
 #define ASSET_FIRE_CENTER_FRAMES 4
 #define ASSET_FIRE_END_H ASSET_FIRE_END_H_0
@@ -193,6 +295,10 @@ enum {
 #define ASSET_KONDORIA_FRAMES 3
 #define ASSET_KONDORIA_LEFT ASSET_KONDORIA_LEFT_0
 #define ASSET_KONDORIA_LEFT_FRAMES 3
+#define ASSET_LATA ASSET_LATA_0
+#define ASSET_LATA_FRAMES 3
+#define ASSET_MESA_BURN ASSET_MESA_BURN_0
+#define ASSET_MESA_BURN_FRAMES 6
 #define ASSET_MINVO ASSET_MINVO_0
 #define ASSET_MINVO_FRAMES 3
 #define ASSET_MINVO_LEFT ASSET_MINVO_LEFT_0
@@ -223,11 +329,35 @@ enum {
 #define ASSET_PONTAN_FRAMES 3
 #define ASSET_PONTAN_LEFT ASSET_PONTAN_LEFT_0
 #define ASSET_PONTAN_LEFT_FRAMES 3
+#define ASSET_PROVA_0 ASSET_PROVA_0_0
+#define ASSET_PROVA_0_FRAMES 3
+#define ASSET_PROVA_0_LEFT ASSET_PROVA_0_LEFT_0
+#define ASSET_PROVA_0_LEFT_FRAMES 3
+#define ASSET_PROVA_1 ASSET_PROVA_1_0
+#define ASSET_PROVA_1_FRAMES 3
+#define ASSET_PROVA_1_LEFT ASSET_PROVA_1_LEFT_0
+#define ASSET_PROVA_1_LEFT_FRAMES 3
+#define ASSET_PROVA_2 ASSET_PROVA_2_0
+#define ASSET_PROVA_2_FRAMES 3
+#define ASSET_PROVA_2_LEFT ASSET_PROVA_2_LEFT_0
+#define ASSET_PROVA_2_LEFT_FRAMES 3
+#define ASSET_PROVA_3 ASSET_PROVA_3_0
+#define ASSET_PROVA_3_FRAMES 3
+#define ASSET_PROVA_3_LEFT ASSET_PROVA_3_LEFT_0
+#define ASSET_PROVA_3_LEFT_FRAMES 3
+#define ASSET_PROVA_4 ASSET_PROVA_4_0
+#define ASSET_PROVA_4_FRAMES 3
+#define ASSET_PROVA_4_LEFT ASSET_PROVA_4_LEFT_0
+#define ASSET_PROVA_4_LEFT_FRAMES 3
 
 #define TITLE_WIDTH 210
 #define TITLE_HEIGHT 119
 #define TITLE_PART_COUNT 2
 extern const AssetPart TITLE_PARTS[2];
+#define UFABC_WIDTH 145
+#define UFABC_HEIGHT 35
+#define UFABC_PART_COUNT 2
+extern const AssetPart UFABC_PARTS[2];
 
 extern const Asset assets[ASSET_COUNT];
 

@@ -73,8 +73,10 @@ static void build_stage(Game *g)
             int border = x == 0 || y == 0 || x == MAP_W - 1 || y == MAP_H - 1;
             int pillar = (x % 2 == 0) && (y % 2 == 0);
             int spawn = x + y <= 4;                          /* canto do jogador livre */
+            int logo = x * TILE + TILE > LOGO_X && x * TILE < LOGO_X + UFABC_WIDTH &&
+                       y * TILE + TILE > LOGO_Y && y * TILE < LOGO_Y + UFABC_HEIGHT;
             g->tile[y][x] = (border || pillar) ? T_WALL
-                          : (!spawn && rnd(g) % 100 < 30) ? T_BRICK : T_EMPTY;
+                          : (!spawn && !logo && rnd(g) % 100 < 30) ? T_BRICK : T_EMPTY;
             g->item[y][x] = ITEM_NONE;
             g->fire[y][x] = 0;
             g->burn[y][x] = 0;
@@ -99,7 +101,7 @@ static void build_stage(Game *g)
         }
         if (tries == 300) continue;
         e->alive = 1; e->dying = 0; e->sub = 0;
-        e->kind = (uint8_t)(rnd(g) % 8);
+        e->kind = (uint8_t)(rnd(g) % ENEMY_KINDS);
         e->x = (int16_t)(x * TILE); e->y = (int16_t)(y * TILE);
         e->dir = (uint8_t)(rnd(g) & 3);
         g->enemies_left++;
