@@ -5,10 +5,12 @@
 #include "platform.h"
 #include "assets.h"
 
-#define FLOOR_RGB 0x398400u     /* verde do chao do NES (amostrado da folha Playfield) */
+#define FLOOR_RGB 0x9C1020u     /* vermelho do piso interno da UFABC */
 #define BLACK     0x000000u
 
 static int cam_x, cam_y;
+
+static unsigned powerup_asset(uint8_t item);   /* definida no fim do arquivo */
 
 static int clampi(int v, int lo, int hi) { return v < lo ? lo : v > hi ? hi : v; }
 
@@ -53,29 +55,43 @@ static void camera(const Game *g)
     cam_y = clampi(g->player.y + TILE / 2 - VIEW_H / 2, 0, MAP_H * TILE - VIEW_H);
 }
 
+static int is_border(int x, int y)
+{
+    return x == 0 || y == 0 || x == MAP_W - 1 || y == MAP_H - 1;
+}
+
 static void tiles(const Game *g)
 {
     int c0 = cam_x / TILE, c1 = (cam_x + SCREEN_W - 1) / TILE;
     int r0 = cam_y / TILE, r1 = (cam_y + VIEW_H - 1) / TILE;
     int x, y;
-    for (y = r0; y <= r1; ++y)                                   /* paredes */
+    /* "UFABC" pintado no chao: fica sob paredes, tijolos e personagens */
+    gfx_draw_parts(UFABC_PARTS, UFABC_PART_COUNT, LOGO_X - cam_x, HUD_H + LOGO_Y - cam_y);
+    /* Paredes: borda = base do predio; pilares = placas de concreto.
+     * Um passe por sprite para a PPU nao recarregar a paleta. */
+    for (y = r0; y <= r1; ++y)
         for (x = c0; x <= c1; ++x)
-            if (g->tile[y][x] == T_WALL) draw_at(ASSET_WALL, x * TILE, y * TILE, 0, 0);
+            if (g->tile[y][x] == T_WALL && is_border(x, y))
+                draw_at(ASSET_PAREDE_BORDA, x * TILE, y * TILE, 0, 0);
+    for (y = r0; y <= r1; ++y)
+        for (x = c0; x <= c1; ++x)
+            if (g->tile[y][x] == T_WALL && !is_border(x, y))
+                draw_at(ASSET_PAREDE_CONCRETO, x * TILE, y * TILE, 0, 0);
     for (y = r0; y <= r1; ++y)                                   /* itens revelados */
         for (x = c0; x <= c1; ++x) {
             uint8_t it = g->item[y][x];
             if (!it || g->tile[y][x] != T_EMPTY) continue;
-            draw_at(it == ITEM_DOOR ? ASSET_DOOR : it == ITEM_BOMBS ? ASSET_PU_BOMBS
-                    : it == ITEM_FLAMES ? ASSET_PU_FLAMES : ASSET_PU_SPEED, x * TILE, y * TILE, 0, 0);
+            draw_at(it == ITEM_DOOR ? ASSET_DOOR : powerup_asset(it),
+                    x * TILE, y * TILE, 0, 0);
         }
-    for (y = r0; y <= r1; ++y)                                   /* tijolos */
+    for (y = r0; y <= r1; ++y)                                   /* tijolos: mesas com computador */
         for (x = c0; x <= c1; ++x)
-            if (g->tile[y][x] == T_BRICK && !g->burn[y][x]) draw_at(ASSET_BRICK, x * TILE, y * TILE, 0, 0);
+            if (g->tile[y][x] == T_BRICK && !g->burn[y][x]) draw_at(ASSET_MESA, x * TILE, y * TILE, 0, 0);
     for (y = r0; y <= r1; ++y)                                   /* tijolos queimando */
         for (x = c0; x <= c1; ++x)
             if (g->burn[y][x]) {
-                unsigned f = (unsigned)(BURN_FRAMES - g->burn[y][x]) * ASSET_BRICK_BURN_FRAMES / BURN_FRAMES;
-                draw_at(ASSET_BRICK_BURN + f, x * TILE, y * TILE, 0, 0);
+                unsigned f = (unsigned)(BURN_FRAMES - g->burn[y][x]) * ASSET_MESA_BURN_FRAMES / BURN_FRAMES;
+                draw_at(ASSET_MESA_BURN + f, x * TILE, y * TILE, 0, 0);
             }
 }
 
@@ -86,7 +102,7 @@ static void bombs(const Game *g)
     for (i = 0; i < MAX_BOMBS; ++i) {
         const Bomb *b = &g->bombs[i];
         if (b->active)
-            draw_at(ASSET_BOMB + pulse[(g->frame / 10u) & 3] % ASSET_BOMB_FRAMES, b->cx * TILE, b->cy * TILE, 0, 0);
+            draw_at(ASSET_LATA + pulse[(g->frame / 10u) & 3] % ASSET_LATA_FRAMES, b->cx * TILE, b->cy * TILE, 0, 0);
     }
 }
 
@@ -102,16 +118,37 @@ static void fire(const Game *g)
             if (!t) continue;
             f = seq[(FIRE_FRAMES - t) * 8u / FIRE_FRAMES];
             switch (g->fire_kind[y][x]) {
-            case FIRE_H:         base = ASSET_FIRE_H; break;
-            case FIRE_V:         base = ASSET_FIRE_V; break;
-            case FIRE_END_RIGHT: base = ASSET_FIRE_END_H; break;
-            case FIRE_END_LEFT:  base = ASSET_FIRE_END_H; fx = 1; break;
-            case FIRE_END_DOWN:  base = ASSET_FIRE_END_V; break;
-            case FIRE_END_UP:    base = ASSET_FIRE_END_V; fy = 1; break;
-            default:             base = ASSET_FIRE_CENTER; break;
+            case FIRE_H:         base = ASSET_ESPUMA_H; break;
+            case FIRE_V:         base = ASSET_ESPUMA_V; break;
+            case FIRE_END_RIGHT: base = ASSET_ESPUMA_END_H; break;
+            case FIRE_END_LEFT:  base = ASSET_ESPUMA_END_LEFT; break;   /* sem espelho X: ver player() */
+            case FIRE_END_DOWN:  base = ASSET_ESPUMA_END_V; break;
+            case FIRE_END_UP:    base = ASSET_ESPUMA_END_V; fy = 1; break;
+            default:             base = ASSET_ESPUMA_CENTER; break;
             }
-            draw_at(base + f % ASSET_FIRE_CENTER_FRAMES, x * TILE, y * TILE, fx, fy);
+            draw_at(base + f % ASSET_ESPUMA_CENTER_FRAMES, x * TILE, y * TILE, fx, fy);
         }
+}
+
+/* Inimigos sao provas (assets/sprites/prova_K_*, gerados por tools/make_ufabc_art.py).
+ * Cada tipo K ocupa 7 assets seguidos: 3 quadros para a direita, morte e 3 para a
+ * esquerda (desenhados a parte para a letra da nota nao sair espelhada). */
+#define PROVA_ASSETS 7
+_Static_assert(ASSET_PROVA_0_DEATH == ASSET_PROVA_0 + 3, "prova_0: esperado 0,1,2,death em sequencia");
+_Static_assert(ASSET_PROVA_0_LEFT == ASSET_PROVA_0 + 4, "prova_0: esperado left_0..2 depois de death");
+_Static_assert(ASSET_PROVA_1 == ASSET_PROVA_0 + PROVA_ASSETS, "prova_K: 7 sprites por tipo");
+_Static_assert(ASSET_PROVA_4_LEFT_2 == ASSET_PROVA_0 + PROVA_ASSETS * ENEMY_KINDS - 1,
+               "faltam sprites prova_K_* para ENEMY_KINDS tipos");
+
+static unsigned enemy_asset(const Enemy *e, unsigned frame)
+{
+    return (e->dir == DIR_LEFT ? ASSET_PROVA_0_LEFT : ASSET_PROVA_0)
+           + e->kind * PROVA_ASSETS + frame % ASSET_PROVA_0_FRAMES;
+}
+
+static unsigned enemy_death_asset(const Enemy *e)
+{
+    return ASSET_PROVA_0_DEATH + e->kind * PROVA_ASSETS;
 }
 
 static void enemies(const Game *g)
@@ -120,9 +157,8 @@ static void enemies(const Game *g)
     for (i = 0; i < MAX_ENEMIES; ++i) {
         const Enemy *e = &g->enemies[i];
         if (!e->alive) continue;
-        if (e->dying) draw_at(ASSET_BALLOOM_DEATH, e->x, e->y, 0, 0);
-        else draw_at(anim(ASSET_BALLOOM, ASSET_BALLOOM_FRAMES, g->frame / 12u),
-                     e->x, e->y, e->dir == DIR_LEFT, 0);
+        if (e->dying) draw_at(enemy_death_asset(e), e->x, e->y, 0, 0);
+        else draw_at(enemy_asset(e, g->frame / 12u), e->x, e->y, 0, 0);
     }
 }
 
@@ -130,16 +166,18 @@ static void player(const Game *g)
 {
     static const uint8_t walk[4] = {0, 1, 0, 2};
     const Player *p = &g->player;
-    unsigned base = p->dir == DIR_UP ? ASSET_PLAYER_UP
-                  : p->dir == DIR_DOWN ? ASSET_PLAYER_DOWN : ASSET_PLAYER_SIDE;
+    unsigned base = p->dir == DIR_UP ? ASSET_ALUNO_UP
+                  : p->dir == DIR_DOWN ? ASSET_ALUNO_DOWN
+                  : p->dir == DIR_LEFT ? ASSET_ALUNO_SIDE_LEFT : ASSET_ALUNO_SIDE;
     unsigned f = p->moving ? walk[(p->anim / 8u) & 3] : 0;
     if (g->mode == MODE_DYING) {
-        unsigned d = (unsigned)(90 - g->mode_timer) * ASSET_PLAYER_DEATH_FRAMES / 90u;
-        draw_at(ASSET_PLAYER_DEATH + d, p->x, p->y, 0, 0);
+        unsigned d = (unsigned)(90 - g->mode_timer) * ASSET_ALUNO_DEATH_FRAMES / 90u;
+        draw_at(ASSET_ALUNO_DEATH + d, p->x, p->y, 0, 0);
         return;
     }
-    /* sprites laterais olham para a direita; esquerda = espelho */
-    draw_at(base + f, p->x, p->y, p->dir == DIR_LEFT, 0);
+    /* Esquerda tem quadros proprios: o espelhamento X da PPU desce a imagem 1 px
+     * e perde a ultima linha do sprite (onde ficam os pes). */
+    draw_at(base + f, p->x, p->y, 0, 0);
 }
 
 static void hud(const Game *g)
@@ -189,4 +227,19 @@ void render_game(const Game *g)
         break;
     }
     gfx_end();
+}
+
+static unsigned powerup_asset(uint8_t item)
+{
+    switch (item) {
+    case ITEM_BOMBS:     return ASSET_PU_LATA;
+    case ITEM_FLAMES:    return ASSET_PU_ESPUMA;
+    case ITEM_SPEED:     return ASSET_PU_SPEED;
+    case ITEM_WALLPASS:  return ASSET_PU_WALLPASS;
+    case ITEM_DETONATOR: return ASSET_PU_DETONATOR;
+    case ITEM_BOMBPASS:  return ASSET_PU_BOMBPASS;
+    case ITEM_FLAMEPASS: return ASSET_PU_FLAMEPASS;
+    case ITEM_MYSTERY:   return ASSET_PU_MYSTERY;
+    default:             return ASSET_PU_LATA;
+    }
 }
