@@ -10,6 +10,8 @@
 
 static int cam_x, cam_y;
 
+static unsigned powerup_asset(uint8_t item);   /* definida no fim do arquivo */
+
 static int clampi(int v, int lo, int hi) { return v < lo ? lo : v > hi ? hi : v; }
 
 /* Desenha um sprite ancorado na celula: centralizado em X, alinhado por baixo. */

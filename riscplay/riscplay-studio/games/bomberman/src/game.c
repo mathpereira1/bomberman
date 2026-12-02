@@ -49,6 +49,7 @@ static int solid_for_enemy(const Game *g, int cx, int cy)
 /* ---- Fase ------------------------------------------------------------ */
 
 static uint8_t random_powerup(Game *g);
+static void detonate_bombs(Game *g);
 
 static int pick_free_brick(Game *g)
 {
