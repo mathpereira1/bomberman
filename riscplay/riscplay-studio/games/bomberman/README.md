@@ -16,6 +16,7 @@ Abra **o endereço completo** e escolha **PROJETO → Bomberman**.
 |---|---|
 | Setas | andar |
 | Espaço / Z / Enter (botão X) | pôr bomba / começar |
+| Círculo (X no controle clássico) | detonar bombas após obter Detonator |
 | S (triângulo) | pausar |
 
 ## Compilador

@@ -19,9 +19,23 @@
 #define SPEED_BASE    16          /* em 1/16 px por quadro: 16 = 1 px/quadro */
 #define SPEED_FAST    22
 #define ENEMY_SPEED   8           /* 0,5 px/quadro */
+#define MYSTERY_FRAMES 600        /* invulnerabilidade temporaria por 10 s */
+#define POWERUP_CHANCE_PERCENT 5
+#define POWERUP_PER_STAGE_LIMIT 5
 
 enum { T_EMPTY, T_WALL, T_BRICK };
-enum { ITEM_NONE, ITEM_DOOR, ITEM_BOMBS, ITEM_FLAMES, ITEM_SPEED };
+enum {
+    ITEM_NONE,
+    ITEM_DOOR,
+    ITEM_BOMBS,
+    ITEM_FLAMES,
+    ITEM_SPEED,
+    ITEM_WALLPASS,
+    ITEM_DETONATOR,
+    ITEM_BOMBPASS,
+    ITEM_FLAMEPASS,
+    ITEM_MYSTERY
+};
 enum { DIR_UP, DIR_RIGHT, DIR_DOWN, DIR_LEFT };
 enum { FIRE_NONE, FIRE_CENTER, FIRE_H, FIRE_V,
        FIRE_END_LEFT, FIRE_END_RIGHT, FIRE_END_UP, FIRE_END_DOWN };
@@ -36,19 +50,21 @@ typedef struct {
 typedef struct {
     uint8_t alive, dir, dying;
     int16_t x, y;                 /* canto superior esquerdo, em pixels do mapa */
-    uint8_t sub;
+    uint8_t sub, kind;
 } Enemy;
 
 typedef struct {
     int16_t x, y;                 /* canto superior esquerdo, em pixels do mapa */
     uint8_t dir, moving, sub;
     uint8_t max_bombs, range, speed;
+    uint8_t wallpass, bombpass, flamepass, detonator;
+    uint16_t mystery_frames;
     uint16_t anim;
 } Player;
 
 typedef struct {
     uint8_t tile[MAP_H][MAP_W];
-    uint8_t item[MAP_H][MAP_W];   /* escondido sob tijolo ate o tijolo sumir */
+    uint8_t item[MAP_H][MAP_W];   /* porta fixa ou power-up criado ao destruir o tijolo */
     uint8_t fire[MAP_H][MAP_W];   /* tempo restante da chama */
     uint8_t fire_kind[MAP_H][MAP_W];
     uint8_t burn[MAP_H][MAP_W];   /* tempo restante do tijolo queimando */
@@ -60,6 +76,7 @@ typedef struct {
     uint32_t score, frame;
     uint16_t buttons, pressed;    /* pressed = borda de descida neste quadro */
     uint16_t rng;
+    uint8_t powerups_spawned;
     uint16_t sfx;                 /* eventos de som deste quadro (bits SFX_*) */
 } Game;
 

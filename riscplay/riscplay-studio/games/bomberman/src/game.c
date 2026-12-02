@@ -26,12 +26,19 @@ static int bomb_at(const Game *g, int cx, int cy)
 
 int game_cell_has_bomb(const Game *g, int cx, int cy) { return bomb_at(g, cx, cy) >= 0; }
 
+static int item_is_powerup(uint8_t item)
+{
+    return item >= ITEM_BOMBS && item <= ITEM_MYSTERY;
+}
+
 static int solid_for_player(const Game *g, int cx, int cy)
 {
     int b;
-    if (!in_map(cx, cy) || g->tile[cy][cx] != T_EMPTY) return 1;
+    if (!in_map(cx, cy)) return 1;
+    if (g->tile[cy][cx] == T_WALL) return 1;
+    if (g->tile[cy][cx] == T_BRICK && !g->player.wallpass) return 1;
     b = bomb_at(g, cx, cy);
-    return b >= 0 && !g->bombs[b].owner_inside;   /* pode sair da bomba que acabou de por */
+    return b >= 0 && !g->bombs[b].owner_inside && !g->player.bombpass;
 }
 
 static int solid_for_enemy(const Game *g, int cx, int cy)
@@ -40,6 +47,8 @@ static int solid_for_enemy(const Game *g, int cx, int cy)
 }
 
 /* ---- Fase ------------------------------------------------------------ */
+
+static uint8_t random_powerup(Game *g);
 
 static int pick_free_brick(Game *g)
 {
@@ -70,10 +79,9 @@ static void build_stage(Game *g)
             g->burn[y][x] = 0;
         }
     }
+    g->powerups_spawned = 0;
     cell = pick_free_brick(g);
     if (cell >= 0) g->item[cell / MAP_W][cell % MAP_W] = ITEM_DOOR;
-    cell = pick_free_brick(g);
-    if (cell >= 0) g->item[cell / MAP_W][cell % MAP_W] = (uint8_t)(ITEM_BOMBS + (g->stage - 1) % 3);
 
     for (i = 0; i < MAX_BOMBS; ++i) g->bombs[i].active = 0;
     n = 3 + g->stage;
@@ -90,6 +98,7 @@ static void build_stage(Game *g)
         }
         if (tries == 300) continue;
         e->alive = 1; e->dying = 0; e->sub = 0;
+        e->kind = (uint8_t)(rnd(g) % 8);
         e->x = (int16_t)(x * TILE); e->y = (int16_t)(y * TILE);
         e->dir = (uint8_t)(rnd(g) & 3);
         g->enemies_left++;
@@ -108,6 +117,11 @@ static void new_game(Game *g)
     g->player.max_bombs = 1;
     g->player.range = 1;
     g->player.speed = SPEED_BASE;
+    g->player.wallpass = 0;
+    g->player.bombpass = 0;
+    g->player.flamepass = 0;
+    g->player.detonator = 0;
+    g->player.mystery_frames = 0;
 }
 
 static void set_mode(Game *g, uint8_t mode, uint16_t frames)
@@ -263,12 +277,21 @@ static void enemy_tick(Game *g, Enemy *e)
 static void world_tick(Game *g)
 {
     int i, x, y;
+    if (g->player.mystery_frames) g->player.mystery_frames--;
     for (i = 0; i < MAX_BOMBS; ++i)
         if (g->bombs[i].active && --g->bombs[i].timer == 0) explode(g, i);
     for (y = 0; y < MAP_H; ++y) {
         for (x = 0; x < MAP_W; ++x) {
             if (g->fire[y][x]) g->fire[y][x]--;
-            if (g->burn[y][x] && --g->burn[y][x] == 0) g->tile[y][x] = T_EMPTY;
+            if (g->burn[y][x] && --g->burn[y][x] == 0) {
+                g->tile[y][x] = T_EMPTY;
+                if (g->item[y][x] == ITEM_NONE &&
+                    g->powerups_spawned < POWERUP_PER_STAGE_LIMIT &&
+                    rnd(g) % 100 < POWERUP_CHANCE_PERCENT) {
+                    g->item[y][x] = random_powerup(g);
+                    g->powerups_spawned++;
+                }
+            }
         }
     }
     for (i = 0; i < MAX_ENEMIES; ++i) {
@@ -295,22 +318,28 @@ static void play_tick(Game *g)
     Player *p = &g->player;
     int cx, cy, i, item;
     if (g->pressed & BTN_X) place_bomb(g);
+    if (g->pressed & BTN_CIRCLE && p->detonator) detonate_bombs(g);
     move_player(g);
     world_tick(g);
 
     cx = (p->x + TILE / 2) / TILE;
     cy = (p->y + TILE / 2) / TILE;
-    if (g->fire[cy][cx]) { kill_player(g); return; }
+    if (g->fire[cy][cx] && !p->flamepass && !p->mystery_frames) { kill_player(g); return; }
     for (i = 0; i < MAX_ENEMIES; ++i) {
         const Enemy *e = &g->enemies[i];
         int ex = e->x - p->x, ey = e->y - p->y;
-        if (e->alive && !e->dying && ex < 11 && ex > -11 && ey < 11 && ey > -11) { kill_player(g); return; }
+        if (e->alive && !e->dying && !p->mystery_frames && ex < 11 && ex > -11 && ey < 11 && ey > -11) { kill_player(g); return; }
     }
     item = g->tile[cy][cx] == T_EMPTY ? g->item[cy][cx] : ITEM_NONE;
-    if (item >= ITEM_BOMBS) {
+    if (item_is_powerup((uint8_t)item)) {
         if (item == ITEM_BOMBS && p->max_bombs < MAX_BOMBS) p->max_bombs++;
         if (item == ITEM_FLAMES && p->range < 8) p->range++;
         if (item == ITEM_SPEED) p->speed = SPEED_FAST;
+        if (item == ITEM_WALLPASS) p->wallpass = 1;
+        if (item == ITEM_DETONATOR) p->detonator = 1;
+        if (item == ITEM_BOMBPASS) p->bombpass = 1;
+        if (item == ITEM_FLAMEPASS) p->flamepass = 1;
+        if (item == ITEM_MYSTERY) p->mystery_frames = MYSTERY_FRAMES;
         g->item[cy][cx] = ITEM_NONE;
         g->score += 1000;
         g->sfx |= SFX_ITEM;
@@ -325,6 +354,35 @@ static void play_tick(Game *g)
         g->second_frames = 0;
         if (g->time_left && --g->time_left == 0) kill_player(g);
     }
+}
+
+static void detonate_bombs(Game *g)
+{
+    int i;
+    for (i = 0; i < MAX_BOMBS; ++i)
+        if (g->bombs[i].active) g->bombs[i].timer = 1;
+}
+
+static uint8_t random_powerup(Game *g)
+{
+    uint8_t pool[8];
+    int pool_size = 0;
+
+    pool[pool_size++] = ITEM_BOMBS;
+    pool[pool_size++] = ITEM_FLAMES;
+    pool[pool_size++] = ITEM_SPEED;
+
+    if (g->stage >= 3) {
+        pool[pool_size++] = ITEM_WALLPASS;
+        pool[pool_size++] = ITEM_BOMBPASS;
+    }
+    if (g->stage >= 4) pool[pool_size++] = ITEM_MYSTERY;
+    if (g->stage >= 6) {
+        pool[pool_size++] = ITEM_DETONATOR;
+        pool[pool_size++] = ITEM_FLAMEPASS;
+    }
+
+    return pool[rnd(g) % pool_size];
 }
 
 void game_tick(Game *g, uint16_t buttons)
