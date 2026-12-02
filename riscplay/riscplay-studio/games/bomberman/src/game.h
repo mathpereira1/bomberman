@@ -20,7 +20,7 @@
 #define SPEED_FAST    22
 #define ENEMY_SPEED   8           /* 0,5 px/quadro */
 #define MYSTERY_FRAMES 600        /* invulnerabilidade temporaria por 10 s */
-#define POWERUP_CHANCE_PERCENT 5
+#define POWERUP_CHANCE_PERCENT 15      /* chance de cada tijolo destruido soltar um power-up */
 #define POWERUP_PER_STAGE_LIMIT 5
 
 enum { T_EMPTY, T_WALL, T_BRICK };
